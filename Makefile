@@ -2,7 +2,7 @@
 # ZLECENIE.NET - Makefile
 # ============================================
 
-.PHONY: help dev up down stop restart build logs shell test migrate seed clean
+.PHONY: help dev up down stop restart build logs shell test migrate seed clean test-panel cli
 
 # Colors
 GREEN  := $(shell tput setaf 2)
@@ -18,10 +18,15 @@ help: ## Show this help
 dev: ## Start development environment
 	docker-compose up -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
-	@echo "  Backend:  http://localhost:8000"
-	@echo "  Frontend: http://localhost:3000"
-	@echo "  Adminer:  http://localhost:8080"
-	@echo "  Mailhog:  http://localhost:8025"
+	@echo "  Backend:     http://localhost:18000"
+	@echo "  Frontend:    http://localhost:3000"
+	@echo "  Test Panel:  http://localhost:8088"
+	@echo "  Adminer:     http://localhost:18080"
+	@echo "  Mailhog:     http://localhost:8025"
+
+test-panel: ## Start test panel only
+	docker-compose up -d test-panel
+	@echo "$(GREEN)✓ Test Panel started at http://localhost:8088$(RESET)"
 
 up: ## Start all services
 	docker-compose up -d
@@ -51,6 +56,9 @@ logs-frontend: ## Show frontend logs
 
 shell: ## Open shell in backend container
 	docker-compose exec backend bash
+
+cli: ## Run interactive CLI client
+	cd cli && python zlecenie-cli.py --api-url http://localhost:18000
 
 shell-db: ## Open PostgreSQL shell
 	docker-compose exec postgres psql -U zlecenie -d zlecenie_db
@@ -98,9 +106,6 @@ format: ## Format code
 	docker-compose exec frontend npm run format
 
 # ============ CLI Client ============
-
-cli: ## Open interactive CLI client
-	python cli/zlecenie-cli.py
 
 cli-install: ## Install CLI dependencies
 	pip install httpx rich typer prompt_toolkit

@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
+import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -17,8 +18,12 @@ from app.models import User, UserType, UserStatus, VerificationStatus
 from app.models import Category
 
 
-# Test database URL
-TEST_DATABASE_URL = "postgresql+asyncpg://zlecenie:zlecenie_secret@localhost:5432/zlecenie_test"
+# Test database URL - use postgres hostname in Docker, localhost outside
+import os
+TEST_DATABASE_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    "postgresql+asyncpg://zlecenie:zlecenie_secret@postgres:5432/zlecenie_test"
+)
 
 # Create test engine
 test_engine = create_async_engine(
@@ -37,26 +42,33 @@ TestAsyncSessionLocal = async_sessionmaker(
 )
 
 
-@pytest.fixture(scope="session")
-def event_loop() -> Generator:
-    """Create event loop for async tests."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
-
+_tables_created = False
 
 @pytest_asyncio.fixture(scope="function")
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
     """Create test database session."""
-    async with test_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    global _tables_created
+    
+    # Create tables only once
+    if not _tables_created:
+        async with test_engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        _tables_created = True
     
     async with TestAsyncSessionLocal() as session:
         yield session
+        # Rollback any uncommitted changes
         await session.rollback()
     
+    # Clean up data after each test (order matters due to foreign keys)
     async with test_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+        # First clear foreign key references
+        await conn.execute(sa.text("UPDATE orders SET accepted_offer_id = NULL"))
+        await conn.execute(sa.text("DELETE FROM contracts"))
+        await conn.execute(sa.text("DELETE FROM offers"))
+        await conn.execute(sa.text("DELETE FROM orders"))
+        await conn.execute(sa.text("DELETE FROM categories"))
+        await conn.execute(sa.text("DELETE FROM users"))
 
 
 @pytest_asyncio.fixture(scope="function")

@@ -80,8 +80,12 @@ class Offer(Base):
     def can_be_accepted(self) -> bool:
         if self.status != OfferStatus.PENDING:
             return False
-        if self.expires_at and self.expires_at < datetime.utcnow():
-            return False
+        if self.expires_at:
+            # Handle both timezone-aware and naive datetimes
+            now = datetime.utcnow()
+            expires = self.expires_at.replace(tzinfo=None) if self.expires_at.tzinfo else self.expires_at
+            if expires < now:
+                return False
         return True
 
 

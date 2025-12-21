@@ -95,7 +95,7 @@ console = Console()
 
 @dataclass
 class Config:
-    api_url: str = "http://localhost:8000"
+    api_url: str = "http://localhost:18000"
     api_prefix: str = "/api/v1"
     access_token: Optional[str] = None
     refresh_token: Optional[str] = None

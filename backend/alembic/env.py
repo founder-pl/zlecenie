@@ -25,8 +25,8 @@ from app.models import user, order, offer  # noqa: F401
 # Alembic Config object
 config = context.config
 
-# Set sqlalchemy.url from settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("+asyncpg", ""))
+# Set sqlalchemy.url from settings (keep asyncpg for async migrations)
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 # Interpret the config file for Python logging
 if config.config_file_name is not None:
@@ -82,9 +82,15 @@ async def run_async_migrations() -> None:
     In this scenario we need to create an Engine
     and associate a connection with the context.
     """
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    from sqlalchemy.ext.asyncio import create_async_engine
+    
+    # Ensure we use asyncpg driver
+    db_url = settings.DATABASE_URL
+    if "+asyncpg" not in db_url:
+        db_url = db_url.replace("postgresql://", "postgresql+asyncpg://")
+    
+    connectable = create_async_engine(
+        db_url,
         poolclass=pool.NullPool,
     )
 

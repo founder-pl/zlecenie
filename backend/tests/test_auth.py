@@ -78,7 +78,8 @@ class TestRegistration:
             json=data
         )
         
-        assert response.status_code == 422
+        assert response.status_code == 400
+        assert "NIP" in response.json()["detail"]
 
 
 @pytest.mark.asyncio

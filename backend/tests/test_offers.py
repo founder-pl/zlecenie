@@ -39,7 +39,7 @@ class TestOfferCreation:
         # Create offer as business user
         offer_data = test_data.offer_data()
         response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -71,7 +71,7 @@ class TestOfferCreation:
         # Try to create offer
         offer_data = test_data.offer_data()
         response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -103,7 +103,7 @@ class TestOfferCreation:
         # Try to create offer on own order
         offer_data = test_data.offer_data()
         response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=auth_headers
         )
@@ -142,14 +142,14 @@ class TestOfferListing:
         # Create offer
         offer_data = test_data.offer_data()
         await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
         
         # List offers (as order owner)
         response = await client.get(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             headers=auth_headers
         )
         
@@ -184,7 +184,7 @@ class TestOfferListing:
         
         offer_data = test_data.offer_data()
         await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -228,7 +228,7 @@ class TestOfferActions:
         
         offer_data = test_data.offer_data()
         offer_response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -268,7 +268,7 @@ class TestOfferActions:
         
         offer_data = test_data.offer_data()
         offer_response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -308,7 +308,7 @@ class TestOfferActions:
         
         offer_data = test_data.offer_data()
         offer_response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -356,7 +356,7 @@ class TestOfferValidation:
         offer_data["message"] = "Too short"
         
         response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )
@@ -391,7 +391,7 @@ class TestOfferValidation:
         offer_data["proposed_price"] = 0
         
         response = await client.post(
-            f"{settings.API_V1_PREFIX}/offers/{order_id}",
+            f"{settings.API_V1_PREFIX}/offers/order/{order_id}",
             json=offer_data,
             headers=business_auth_headers
         )

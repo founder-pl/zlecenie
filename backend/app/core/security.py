@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Optional, Any
 from passlib.context import CryptContext
 from jose import jwt, JWTError
-from fastapi import HTTPException, status, Depends
+from fastapi import HTTPException, status, Depends, Header
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 
@@ -32,13 +32,16 @@ class TokenPair(BaseModel):
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a password against its hash."""
-    return pwd_context.verify(plain_password, hashed_password)
+    """Verify a password against its hash. Truncate to 72 bytes for bcrypt compatibility."""
+    password_bytes = plain_password.encode('utf-8')[:72]
+    return pwd_context.verify(password_bytes.decode('utf-8', errors='ignore'), hashed_password)
 
 
 def get_password_hash(password: str) -> str:
-    """Hash a password."""
-    return pwd_context.hash(password)
+    """Hash a password. Truncate to 72 bytes for bcrypt compatibility."""
+    # bcrypt has a 72 byte limit
+    password_bytes = password.encode('utf-8')[:72]
+    return pwd_context.hash(password_bytes.decode('utf-8', errors='ignore'))
 
 
 def create_access_token(
@@ -145,6 +148,22 @@ def verify_refresh_token(token: str) -> TokenData:
 async def get_current_user(token: str = Depends(oauth2_scheme)) -> TokenData:
     """Get current user from JWT token."""
     return decode_token(token)
+
+
+async def get_current_user_optional(
+    authorization: str = Header(None)
+) -> Optional[TokenData]:
+    """Get current user from JWT token, returns None if not authenticated."""
+    if not authorization:
+        return None
+    
+    try:
+        scheme, token = authorization.split()
+        if scheme.lower() != "bearer":
+            return None
+        return decode_token(token)
+    except (ValueError, HTTPException):
+        return None
 
 
 async def get_current_active_user(

@@ -217,7 +217,7 @@ class OrderUpdate(BaseModel):
 
 class OrderResponse(BaseSchema):
     id: UUID
-    reference_number: str
+    reference_number: Optional[str] = None
     title: str
     description: str
     requirements: Optional[str]

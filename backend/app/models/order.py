@@ -97,7 +97,7 @@ class Order(Base):
     offers_count = Column(Integer, default=0)
     
     # Accepted offer
-    accepted_offer_id = Column(UUID(as_uuid=True), ForeignKey("offers.id"))
+    accepted_offer_id = Column(UUID(as_uuid=True), ForeignKey("offers.id", use_alter=True, name="fk_orders_accepted_offer_id"))
     contractor_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     
     # Escrow

@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Optional, List
 from sqlalchemy import (
     Column, String, Boolean, Integer, Numeric, DateTime,
-    Text, Enum as SQLEnum, ForeignKey
+    Text, ForeignKey, Enum as SQLEnum
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -19,6 +19,9 @@ class UserType(str, enum.Enum):
     PRIVATE = "private"
     BUSINESS = "business"
     PREMIUM = "premium"
+    
+    def __str__(self):
+        return self.value
 
 
 class UserStatus(str, enum.Enum):
@@ -26,6 +29,9 @@ class UserStatus(str, enum.Enum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     BANNED = "banned"
+    
+    def __str__(self):
+        return self.value
 
 
 class VerificationStatus(str, enum.Enum):
@@ -33,6 +39,9 @@ class VerificationStatus(str, enum.Enum):
     PENDING = "pending"
     VERIFIED = "verified"
     REJECTED = "rejected"
+    
+    def __str__(self):
+        return self.value
 
 
 class User(Base):
@@ -51,10 +60,19 @@ class User(Base):
     avatar_url = Column(String(500))
     bio = Column(Text)
     
-    # Type & Status
-    user_type = Column(SQLEnum(UserType), default=UserType.PRIVATE)
-    status = Column(SQLEnum(UserStatus), default=UserStatus.PENDING)
-    verification_status = Column(SQLEnum(VerificationStatus), default=VerificationStatus.NONE)
+    # Type & Status - use values_callable to get lowercase values for PostgreSQL
+    user_type = Column(
+        SQLEnum(UserType, name='user_type', create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=UserType.PRIVATE
+    )
+    status = Column(
+        SQLEnum(UserStatus, name='user_status', create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=UserStatus.PENDING
+    )
+    verification_status = Column(
+        SQLEnum(VerificationStatus, name='verification_status', create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=VerificationStatus.NONE
+    )
     
     # Business Info
     company_name = Column(String(300))

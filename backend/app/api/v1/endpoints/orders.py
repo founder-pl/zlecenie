@@ -10,7 +10,9 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.security import get_current_user, TokenData
+from app.core.security import get_current_user, get_current_user_optional, TokenData
+import random
+import string
 from app.core.config import settings
 from app.models import Order, OrderStatus, User, Category, UserType
 from app.schemas import (
@@ -40,7 +42,7 @@ async def list_orders(
     sort_by: str = "created_at",
     sort_order: str = "desc",
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[TokenData] = Depends(get_current_user)
+    current_user: Optional[TokenData] = Depends(get_current_user_optional)
 ):
     """List published orders with filters."""
     # Base query - only published orders
@@ -195,8 +197,18 @@ async def create_order(
         db=db
     )
     
+    # Generate reference number
+    def generate_reference_number():
+        prefix = "ZLC"
+        timestamp = datetime.utcnow().strftime("%y%m%d")
+        random_part = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+        return f"{prefix}-{timestamp}-{random_part}"
+    
+    reference_number = generate_reference_number()
+    
     # Create order
     order = Order(
+        reference_number=reference_number,
         client_id=user.id,
         title=order_data.title,
         description=order_data.description,

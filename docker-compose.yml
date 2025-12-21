@@ -29,12 +29,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: zlecenie-backend
+    ports:
+      - "18000:8000"
     environment:
       - DATABASE_URL=postgresql://zlecenie:zlecenie_secret@postgres:5432/zlecenie_db
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY:-super-secret-key-change-in-production}
       - ENVIRONMENT=${ENVIRONMENT:-development}
-      - CORS_ORIGINS=["http://localhost","http://localhost:3000","http://localhost:8000","https://zlecenie.net"]
+      - CORS_ORIGINS=["http://localhost","http://localhost:3000","http://localhost:18000","https://zlecenie.net"]
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -70,8 +72,8 @@ services:
       dockerfile: Dockerfile
     container_name: zlecenie-frontend
     environment:
-      - VITE_API_URL=http://localhost:8000
-      - VITE_WS_URL=ws://localhost:8000
+      - VITE_API_URL=http://localhost:18000
+      - VITE_WS_URL=ws://localhost:18000
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -175,6 +177,27 @@ services:
       - "18080:8080"
     environment:
       - ADMINER_DEFAULT_SERVER=postgres
+    networks:
+      - zlecenie-network
+    restart: unless-stopped
+
+  # ===========================================
+  # TEST PANEL - Interactive Testing UI
+  # ===========================================
+  test-panel:
+    build:
+      context: ./test-panel
+      dockerfile: Dockerfile
+    container_name: zlecenie-test-panel
+    ports:
+      - "8088:8080"
+    environment:
+      - API_URL=http://backend:8000
+    volumes:
+      - ./test-panel:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - backend
     networks:
       - zlecenie-network
     restart: unless-stopped
