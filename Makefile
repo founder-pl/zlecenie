@@ -2,7 +2,7 @@
 # ZLECENIE.NET - Makefile
 # ============================================
 
-.PHONY: help dev up down build logs shell test migrate seed clean
+.PHONY: help dev up down stop restart build logs shell test migrate seed clean
 
 # Colors
 GREEN  := $(shell tput setaf 2)
@@ -28,6 +28,9 @@ up: ## Start all services
 
 down: ## Stop all services
 	docker-compose down
+
+stop: ## Gracefully stop all running services without removing containers
+	docker-compose stop
 
 restart: ## Restart all services
 	docker-compose restart

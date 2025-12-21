@@ -34,7 +34,7 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY:-super-secret-key-change-in-production}
       - ENVIRONMENT=${ENVIRONMENT:-development}
-      - CORS_ORIGINS=http://localhost,http://localhost:3000,https://zlecenie.net
+      - CORS_ORIGINS=["http://localhost","http://localhost:3000","http://localhost:8000","https://zlecenie.net"]
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -95,7 +95,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
-      - "5432:5432"
+      - "15432:5432"
     networks:
       - zlecenie-network
     restart: unless-stopped
@@ -172,7 +172,7 @@ services:
     image: adminer:latest
     container_name: zlecenie-adminer
     ports:
-      - "8080:8080"
+      - "18080:8080"
     environment:
       - ADMINER_DEFAULT_SERVER=postgres
     networks:

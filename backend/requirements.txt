@@ -47,7 +47,7 @@ pytz==2024.1
 phonenumbers==8.13.29
 
 # Testing
-pytest==8.0.0
+pytest==7.4.4
 pytest-asyncio==0.23.4
 pytest-cov==4.1.0
 httpx==0.26.0

@@ -13,6 +13,9 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Ensure the app package is on PYTHONPATH
+ENV PYTHONPATH=/app
+
 # Copy application
 COPY . .
 
