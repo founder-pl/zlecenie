@@ -1,0 +1,63 @@
+{% extends "email/base.html" %}
+
+{% block title %}Nowa oferta na Twoje zlecenie{% endblock %}
+{% block header_title %}📩 Masz nową ofertę!{% endblock %}
+
+{% block content %}
+<p>Cześć <strong>{{ client_name }}</strong>,</p>
+
+<p>
+    Świetna wiadomość! Otrzymałeś/aś nową ofertę na swoje zlecenie.
+</p>
+
+<div class="details">
+    <h3 style="margin: 0 0 16px; color: #1a1a2e;">{{ order_title }}</h3>
+    
+    <div class="details-row">
+        <span class="details-label">Wykonawca</span>
+        <span class="details-value">{{ contractor_name }}</span>
+    </div>
+    
+    <div class="details-row">
+        <span class="details-label">Proponowana cena</span>
+        <span class="price">{{ proposed_price }} PLN</span>
+    </div>
+    
+    {% if proposed_duration %}
+    <div class="details-row">
+        <span class="details-label">Czas realizacji</span>
+        <span class="details-value">{{ proposed_duration }}</span>
+    </div>
+    {% endif %}
+    
+    <div class="details-row">
+        <span class="details-label">Data złożenia</span>
+        <span class="details-value">{{ created_at }}</span>
+    </div>
+</div>
+
+{% if contractor_rating %}
+<div class="info-box">
+    <p style="margin: 0;">
+        <strong>Ocena wykonawcy:</strong> ⭐ {{ contractor_rating }}/5 
+        ({{ contractor_reviews }} opinii)
+    </p>
+</div>
+{% endif %}
+
+<p style="text-align: center;">
+    <a href="https://zlecenie.net/zlecenia/{{ order_id }}" class="button">
+        Zobacz ofertę →
+    </a>
+</p>
+
+<p style="color: #6b7280; font-size: 14px;">
+    💡 <strong>Wskazówka:</strong> Sprawdź profil wykonawcy i jego poprzednie realizacje 
+    przed podjęciem decyzji.
+</p>
+
+<p>
+    Pozdrawiamy,<br>
+    <strong>Zespół Zlecenie.net</strong>
+</p>
+{% endblock %}

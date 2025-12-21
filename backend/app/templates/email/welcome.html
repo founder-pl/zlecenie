@@ -1,0 +1,51 @@
+{% extends "email/base.html" %}
+
+{% block title %}Witaj na Zlecenie.net!{% endblock %}
+{% block header_title %}Witaj na platformie! 🎉{% endblock %}
+
+{% block content %}
+<p>Cześć <strong>{{ user_name }}</strong>,</p>
+
+<p>
+    Dziękujemy za rejestrację na platformie <strong>Zlecenie.net</strong> - 
+    miejscu, gdzie zlecenie staje się umową.
+</p>
+
+<div class="info-box">
+    <p style="margin: 0;"><strong>Co nas wyróżnia?</strong></p>
+    <ul style="margin: 8px 0 0; padding-left: 20px;">
+        <li>🔐 System Escrow - bezpieczne płatności</li>
+        <li>✅ Weryfikacja firm przez REGON/KRS</li>
+        <li>🤖 AI-powered formularze</li>
+        <li>⭐ Quality Score dla ogłoszeń</li>
+    </ul>
+</div>
+
+<h2>Co możesz teraz zrobić?</h2>
+
+<p>
+    <strong>🔍 Przeglądaj zlecenia</strong><br>
+    Znajdź projekty dopasowane do Twoich umiejętności
+</p>
+
+<p>
+    <strong>📝 Stwórz zlecenie</strong><br>
+    Opisz swój projekt i otrzymaj oferty od wykonawców
+</p>
+
+<p>
+    <strong>✅ Zweryfikuj konto</strong><br>
+    Zwiększ swoją wiarygodność dzięki weryfikacji firmy
+</p>
+
+<p style="text-align: center;">
+    <a href="https://zlecenie.net/panel" class="button">Przejdź do panelu →</a>
+</p>
+
+<p>W razie pytań jesteśmy do dyspozycji!</p>
+
+<p>
+    Pozdrawiamy,<br>
+    <strong>Zespół Zlecenie.net</strong>
+</p>
+{% endblock %}

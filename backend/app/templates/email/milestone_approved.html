@@ -1,0 +1,74 @@
+{% extends "email/base.html" %}
+
+{% block title %}Etap zatwierdzony - wypłata w drodze!{% endblock %}
+{% block header_title %}✅ Etap zatwierdzony!{% endblock %}
+
+{% block content %}
+<p>Cześć <strong>{{ contractor_name }}</strong>,</p>
+
+<p>
+    Świetna wiadomość! Twój etap pracy został zatwierdzony przez klienta. 
+    Środki zostaną przelane na Twoje konto.
+</p>
+
+<div class="details">
+    <div class="details-row">
+        <span class="details-label">Zlecenie</span>
+        <span class="details-value">{{ order_title }}</span>
+    </div>
+    
+    <div class="details-row">
+        <span class="details-label">Etap</span>
+        <span class="details-value">{{ milestone_title }}</span>
+    </div>
+    
+    <div class="details-row">
+        <span class="details-label">Kwota brutto</span>
+        <span class="details-value">{{ amount_gross }} PLN</span>
+    </div>
+    
+    <div class="details-row">
+        <span class="details-label">Prowizja platformy ({{ fee_percentage }}%)</span>
+        <span class="details-value">-{{ platform_fee }} PLN</span>
+    </div>
+    
+    <div class="details-row" style="border-top: 2px solid #10B981; padding-top: 12px; margin-top: 8px;">
+        <span class="details-label"><strong>Do wypłaty</strong></span>
+        <span class="price">{{ amount_net }} PLN</span>
+    </div>
+</div>
+
+<div class="info-box">
+    <p style="margin: 0;">
+        💰 <strong>Termin wypłaty:</strong> 1-2 dni robocze
+    </p>
+</div>
+
+{% if remaining_milestones > 0 %}
+<p>
+    Pozostało jeszcze <strong>{{ remaining_milestones }}</strong> etapów do realizacji. 
+    Powodzenia w dalszej pracy!
+</p>
+{% else %}
+<p>
+    🎉 <strong>Gratulacje!</strong> To był ostatni etap tego zlecenia. 
+    Dziękujemy za świetną pracę!
+</p>
+
+<p>
+    Nie zapomnij poprosić klienta o wystawienie opinii - 
+    dobre recenzje pomagają zdobywać nowe zlecenia.
+</p>
+{% endif %}
+
+<p style="text-align: center;">
+    <a href="https://zlecenie.net/panel" class="button">
+        Przejdź do panelu →
+    </a>
+</p>
+
+<p>
+    Pozdrawiamy,<br>
+    <strong>Zespół Zlecenie.net</strong>
+</p>
+{% endblock %}
